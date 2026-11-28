@@ -85,6 +85,9 @@ int main()
     // https://github.com/fmtlib/dtoa-benchmark
     // Here zmij is consistently faster. With dtoa-benchmark we 
     // found that xjb was slightly faster.
+    // NOTE: We are now using the latest zmij from:
+    // https://github.com/vitaut/zmij/commit/426f24c0a46bd67f31ab02a1799f76670ef09730
+    // instead of the one from dtoa-benchmark. It is even faster.
 
     // Check
     printf("Checking correctness for %zu values...\n", std::size(values));
