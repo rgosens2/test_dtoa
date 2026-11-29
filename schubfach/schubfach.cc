@@ -872,7 +872,7 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     // Debugger shows under_in = false and over_in = false
     // But those are not correct values:
     // under=1 over=0 qqq=1
-    fprintf(stderr, "under=%d over=%d qqq=%d\n",
+    printf("under=%d over=%d qqq=%d\n",
         static_cast<int>(under_in),
         static_cast<int>(over_in),
         static_cast<int>(qqq));
