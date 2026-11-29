@@ -868,12 +868,17 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     bool over_in = (dec_sig_over2 << 2) + bin_sig_lsb <= upper;
     bool qqq = (under_in != over_in);
 
-    // NOTE: Debugger fucks up.
+    // NOTE: VS Code GUI Debugger fucks up.
     // Debugger shows under_in = false and over_in = false
-    // But those are not correct values:
+    // But those are not the correct values:
     // under=1 over=0 qqq=1
+    // LLDB Debug Console is correct:
+    // -exec frame variable under_in over_in qqq
+    // (bool) under_in = true
+    // (bool) over_in = false
+    // (bool) qqq = true
     printf("under=%d over=%d qqq=%d\n",
-        static_cast<int>(under_in),
+        static_cast<int>(under_in), // 1 !!!
         static_cast<int>(over_in),
         static_cast<int>(qqq));
 
