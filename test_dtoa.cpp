@@ -15,6 +15,7 @@
 #include <limits>
 
 double values[] = {
+    6.66e33,
     0.0, -0.0,
     0.1, 1.0 / 3.0,
     1e-6, 1e-7, 1e20, 1e21, // notation boundaries
@@ -137,7 +138,7 @@ int main()
     uint num_runs = 1'000'000'000;
 
     printf("Starting performance test with %d runs...\n", num_runs);
-
+/* 
     // zmij
     printf("zmij:\t\t");
     char buf[zmij::double_buffer_size]{};
@@ -177,7 +178,7 @@ int main()
     //printf("%.*s\n", static_cast<int>(end2 - buf2), buf2);
     printf("%10.2f ns\n", elapsed2*1e9);
     ///////////////////////////////////////////////////////
-
+ */
 
     // schubfach
     printf("schubfach:\t");

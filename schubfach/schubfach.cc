@@ -811,20 +811,20 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
   bin_exp -= num_sig_bits + 1023;  // Remove the exponent bias.
 
   // Handle small integers.
-  if ((bin_exp < 0) & (bin_exp >= -num_sig_bits)) {
+  if ((bin_exp < 0) && (bin_exp >= -num_sig_bits)) { // RG: changed & into &&
     uint64_t f = bin_sig >> -bin_exp;
     if (f << -bin_exp == bin_sig) return write(buffer, f, 0);
   }
 
   // Shift the significand so that boundaries are integer.
-  uint64_t bin_sig_shifted = bin_sig << 2;
+  uint64_t bin_sig_shifted = bin_sig << 2; // RG: multiply by 4 (this is the typical scale by 4 Schubfach uses)
 
   // Compute the shifted boundaries of the rounding interval (Rv).
   uint64_t lower = bin_sig_shifted - (regular ? 2 : 1);
   uint64_t upper = bin_sig_shifted + 2;
 
   // log10_3_over_4_sig = round(log10(3/4) * 2**log10_2_exp)
-  constexpr int64_t log10_3_over_4_sig = -274'743'187'321;
+  constexpr int64_t log10_3_over_4_sig = -274'743'187'321; // RG: Fixed-point log10(3/4) correction for irregular intervals.
 
   // Compute the decimal exponent as floor(log10(2**bin_exp)) if regular or
   // floor(log10(3/4 * 2**bin_exp)) otherwise, without branching.
@@ -835,10 +835,10 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
   auto [pow10_hi, pow10_lo] = pow10_significands[-dec_exp - dec_exp_min];
 
   // round(log2(10) * 2**log2_pow10_exp) + 1
-  constexpr int log2_pow10_sig = 217'707, log2_pow10_exp = 16;
+  constexpr int log2_pow10_sig = 217'707, log2_pow10_exp = 16; // RG: 217707 is approximately (\log_2(10) \times 2^{16})
 
   // floor(log2(10**-dec_exp))
-  int pow10_bin_exp = -dec_exp * log2_pow10_sig >> log2_pow10_exp;
+  int pow10_bin_exp = -dec_exp * log2_pow10_sig >> log2_pow10_exp; // RG: >> 16 to divide by 16 to scale back
   // pow10 = ((pow10_hi << 63) | pow10_lo) * 2**(pow10_bin_exp - 126 + 1)
 
   // Shift to ensure the intermediate result in umul192_upper64_modified has
@@ -857,7 +857,7 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
   lower = umul192_upper64_modified(pow10_hi, pow10_lo, lower << shift);
   upper = umul192_upper64_modified(pow10_hi, pow10_lo, upper << shift);
 
-  uint64_t dec_sig_under = scaled_sig >> 2;
+  uint64_t dec_sig_under = scaled_sig >> 2; // RG: divide by 4 to scale back
   uint64_t bin_sig_lsb = bin_sig & 1;
   if (dec_sig_under >= 10) {
     // Compute the significands of the under- and overestimate.
@@ -866,7 +866,18 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     // Check if the under- and overestimates are in the interval.
     bool under_in = lower + bin_sig_lsb <= (dec_sig_under2 << 2);
     bool over_in = (dec_sig_over2 << 2) + bin_sig_lsb <= upper;
-    if (under_in != over_in)
+    bool qqq = (under_in != over_in);
+
+    // NOTE: Debugger fucks up.
+    // Debugger shows under_in = false and over_in = false
+    // But those are not correct values:
+    // under=1 over=0 qqq=1
+    fprintf(stderr, "under=%d over=%d qqq=%d\n",
+        static_cast<int>(under_in),
+        static_cast<int>(over_in),
+        static_cast<int>(qqq));
+
+    if (qqq)
       return write(buffer, under_in ? dec_sig_under2 : dec_sig_over2, dec_exp);
   }
 

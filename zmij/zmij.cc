@@ -1,8 +1,11 @@
 // A double-to-string conversion library: https://github.com/vitaut/zmij/
-// https://github.com/vitaut/zmij/commit/426f24c0a46bd67f31ab02a1799f76670ef09730
+// 
 // Copyright (c) 2025 - present, Victor Zverovich
 // Distributed under the MIT license (see LICENSE) or alternatively
 // the Boost Software License, Version 1.0.
+
+// Nov 28, 2026:
+// https://github.com/vitaut/zmij/commit/426f24c0a46bd67f31ab02a1799f76670ef09730
 
 #include "zmij.h"
 
