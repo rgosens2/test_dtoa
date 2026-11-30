@@ -880,7 +880,7 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     // This is a huge bug.
     int scope_test = 33;
     if (scope_test == 33) {
-      printf("inner_scope\n");
+      //printf("inner_scope\n");
     }
 
     // NOTE: als we hier de namen under_in en over_in gebruiken ziet 
@@ -926,7 +926,7 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
 
   int scope_test = 666;
   if (scope_test == 666) {
-    printf("outer_scope\n");
+    //printf("outer_scope\n");
   }
 
   uint64_t dec_sig_over = dec_sig_under + 1;
