@@ -109,6 +109,14 @@ int main()
         // https://github.com/microsoft/vscode-cpptools/issues/6732
         // https://stackoverflow.com/questions/65543628/vs-code-debugger-lldb-does-not-show-correct-value
         // But this is a HUGE bug.
+        // NOTE: Using Vadim Chugunov's CodeLLDB debug adapter fixes the problem:
+        // To use CodeLLDB (vadimcn.vscode-lldb), set "type": "lldb" in 
+        // .vscode/launch.json, point "program" to your compiled executable,
+        // and build your code with -g and -O0 so debug info stays accurate.
+        // Unlike ms-vscode.cpptools (cppdbg), CodeLLDB talks directly to
+        // liblldb and bundles its own LLDB runtime rather than routing through
+        // cpptools's MI adapter.
+        // NOTE: CodeLLDB outputs to Terminal, not to Debug Console.
         char buf3qqq[44]{};  // // buf size >= 25 bytes
         char* end3 = schubfach::dtoa(v, buf3qqq);
         std::string_view str3(buf3qqq, end3 - buf3qqq);
@@ -135,19 +143,21 @@ int main()
         // number rather than an integer.
         static int i = 1;
         //printf("v%d:\t%.17g\nzmij:\t%.*s\nxjb:\t%.*s\n\n", i++, v, static_cast<int>(end1 - buf1), buf1, static_cast<int>(end2 - buf2), buf2);
-        printf("v%d:\t\t%.17g\n", i++, v);
+        printf("v%d:\t\t%.17g\n", i, v);
         printf("zmij:\t\t%.*s\n", static_cast<int>(end1 - buf1), buf1);
         printf("xjb:\t\t%.*s\n", static_cast<int>(end2 - buf2), buf2);
         printf("schubfach:\t%.*s\n", static_cast<int>(end3 - buf3qqq), buf3qqq);
         printf("\n");
+        i++;
     }
     ///////////////
 
     uint num_runs = 1'000'000'000;
 
     printf("Starting performance test with %d runs...\n", num_runs);
+
 /* 
-    // zmij
+    // zmij ///////////////////////////////////////////////
     printf("zmij:\t\t");
     char buf[zmij::double_buffer_size]{};
 
@@ -168,7 +178,7 @@ int main()
     ///////////////////////////////////////////////////////
 
 
-    // xjb
+    // xjb ////////////////////////////////////////////////
     printf("xjb:\t\t");
     char buf2[33]{}; // require buf size >= 33 byte
 
@@ -188,7 +198,7 @@ int main()
     ///////////////////////////////////////////////////////
  
 
-    // schubfach
+    // schubfach //////////////////////////////////////////
     printf("schubfach:\t");
     char buf3[25]{}; // buf size >= 25 bytes
 

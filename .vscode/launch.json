@@ -2,7 +2,16 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug test_dtoa",
+            "name": "(lldb) Launch: Rulez",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/test_dtoa",
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build test_dtoa"
+        },
+        {
+            "name": "Sucks at scope: Debug test_dtoa",
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/test_dtoa",

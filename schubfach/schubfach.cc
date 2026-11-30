@@ -917,6 +917,9 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     //    under_in2 ? "true" : "false",
     //    over_in2  ? "true" : "false",
     //    qqq       ? "true" : "false");
+    // NOTE: Using Vadim Chugunov's CodeLLDB debug adapter fixes the problem:
+    // To use CodeLLDB (vadimcn.vscode-lldb), set "type": "lldb" in 
+    // .vscode/launch.json
 
     if (qqq) {
       // Only one of dec_sig_under2 or dec_sig_over2 are in the rounding interval.
