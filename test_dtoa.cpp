@@ -109,6 +109,7 @@ int main()
         // https://github.com/microsoft/vscode-cpptools/issues/6732
         // https://stackoverflow.com/questions/65543628/vs-code-debugger-lldb-does-not-show-correct-value
         // But this is a HUGE bug.
+
         // NOTE: Using Vadim Chugunov's CodeLLDB debug adapter fixes the problem:
         // To use CodeLLDB (vadimcn.vscode-lldb), set "type": "lldb" in 
         // .vscode/launch.json, point "program" to your compiled executable,
@@ -116,7 +117,9 @@ int main()
         // Unlike ms-vscode.cpptools (cppdbg), CodeLLDB talks directly to
         // liblldb and bundles its own LLDB runtime rather than routing through
         // cpptools's MI adapter.
-        // NOTE: CodeLLDB outputs to Terminal, not to Debug Console.
+        // NOTE: CodeLLDB outputs to Terminal by default, not to Debug Console.
+        // This can be changed with: "terminal": "console" in launch.json
+
         char buf3qqq[44]{};  // // buf size >= 25 bytes
         char* end3 = schubfach::dtoa(v, buf3qqq);
         std::string_view str3(buf3qqq, end3 - buf3qqq);

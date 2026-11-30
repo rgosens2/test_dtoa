@@ -5,6 +5,8 @@
             "name": "(lldb) Launch: Rulez",
             "type": "lldb",
             "request": "launch",
+            "expressions": "native",
+            "terminal": "console",
             "program": "${workspaceFolder}/test_dtoa",
             "args": [],
             "cwd": "${workspaceFolder}",
