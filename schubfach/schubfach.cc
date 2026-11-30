@@ -868,6 +868,12 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     bool over_in2 = (dec_sig_over2 << 2) + bin_sig_lsb <= upper;
     bool qqq = (under_in2 != over_in2);
 
+    // NOTE: als we hier de namen under_in en over_in gebruiken ziet 
+    // de GUI Debugger Locals/Watch window deze aan voor under_in en over_in
+    // hier beneden in de outer scope.s Dit is fout.
+    // NOTE: It is this issue:
+    // https://github.com/microsoft/vscode-cpptools/issues/6732
+    // Watch window shows wrong value (scope bug) 6732
     // NOTE: VS Code GUI Debugger fucks up.
     // Debugger shows under_in = false and over_in = false
     // But those are not the correct values:
