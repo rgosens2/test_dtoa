@@ -104,7 +104,11 @@ int main()
         // NOTE NOTE NOTE: Huge Debugger scoping probs:
         // Because we have another buf3 later in the outer scope, this buf3
         // is not found by the debugger. It only finds the outer scoped one.
-        // Renaming solves it. But this is a HUGE bug.
+        // Renaming solves it. 
+        // See: 
+        // https://github.com/microsoft/vscode-cpptools/issues/6732
+        // https://stackoverflow.com/questions/65543628/vs-code-debugger-lldb-does-not-show-correct-value
+        // But this is a HUGE bug.
         char buf3qqq[44]{};  // // buf size >= 25 bytes
         char* end3 = schubfach::dtoa(v, buf3qqq);
         std::string_view str3(buf3qqq, end3 - buf3qqq);
@@ -182,7 +186,7 @@ int main()
     //printf("%.*s\n", static_cast<int>(end2 - buf2), buf2);
     printf("%10.2f ns\n", elapsed2*1e9);
     ///////////////////////////////////////////////////////
- */
+ 
 
     // schubfach
     printf("schubfach:\t");
@@ -202,7 +206,7 @@ int main()
     //printf("%.*s\n", static_cast<int>(end3 - buf3), buf3);
     printf("%10.2f ns\n", elapsed3*1e9);
     ///////////////////////////////////////////////////////
-
+*/
 
     // null
     printf("null:\t\t");

@@ -868,11 +868,28 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     bool over_in2 = (dec_sig_over2 << 2) + bin_sig_lsb <= upper;
     bool qqq = (under_in2 != over_in2);
 
+    // NOTE: When we have scope_test = 666 in the outer scope the Locals window
+    // will show: 
+    // "scope_test = 0"
+    // "scope_test #2 = 0"
+    // So it knows there is a second scope_test variable but cannot read this
+    // local scope_test value. Hovering over this scope_test shows "0";
+    // Debugger Console shows the correct value:
+    // -exec frame variable scope_test
+    // (int) scope_test = 33
+    // This is a huge bug.
+    int scope_test = 33;
+    if (scope_test == 33) {
+      printf("inner_scope\n");
+    }
+
     // NOTE: als we hier de namen under_in en over_in gebruiken ziet 
     // de GUI Debugger Locals/Watch window deze aan voor under_in en over_in
     // hier beneden in de outer scope.s Dit is fout.
     // NOTE: It is this issue:
     // https://github.com/microsoft/vscode-cpptools/issues/6732
+    // https://stackoverflow.com/questions/65543628/vs-code-debugger-lldb-does-not-show-correct-value
+    // https://github.com/microsoft/vscode-cpptools/issues/14888
     // Watch window shows wrong value (scope bug) 6732
     // NOTE: VS Code GUI Debugger fucks up.
     // Debugger shows under_in = false and over_in = false
@@ -887,6 +904,10 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     //     static_cast<int>(under_in), // 1, so under_in = true!!!
     //     static_cast<int>(over_in),
     //     static_cast<int>(qqq));
+    // NOTE: When looping 1000000000 and using printf totally hangs and crashes
+    // VS Code and macOS. So must not use that when doing the looping/benchmark
+    // part of the code. We can only use this when testing values end testing
+    // the scope bug.
     // NOTE: We now use under_in2 and over_in2 to help the debugger to distinguish
     // these variables from those later in the outer scope.
     // NOTE: In fact it is not the debugger that fucks up, it is the Watch window.
@@ -901,6 +922,11 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
       // Only one of dec_sig_under2 or dec_sig_over2 are in the rounding interval.
       return write(buffer, under_in2 ? dec_sig_under2 : dec_sig_over2, dec_exp);
     }
+  }
+
+  int scope_test = 666;
+  if (scope_test == 666) {
+    printf("outer_scope\n");
   }
 
   uint64_t dec_sig_over = dec_sig_under + 1;
