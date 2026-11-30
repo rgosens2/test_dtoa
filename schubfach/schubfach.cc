@@ -864,9 +864,9 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     uint64_t dec_sig_under2 = 10 * (dec_sig_under / 10);
     uint64_t dec_sig_over2 = dec_sig_under2 + 10;
     // Check if the under- and overestimates are in the interval.
-    bool under_in = lower + bin_sig_lsb <= (dec_sig_under2 << 2);
-    bool over_in = (dec_sig_over2 << 2) + bin_sig_lsb <= upper;
-    bool qqq = (under_in != over_in);
+    bool under_in2 = lower + bin_sig_lsb <= (dec_sig_under2 << 2);
+    bool over_in2 = (dec_sig_over2 << 2) + bin_sig_lsb <= upper;
+    bool qqq = (under_in2 != over_in2);
 
     // NOTE: VS Code GUI Debugger fucks up.
     // Debugger shows under_in = false and over_in = false
@@ -877,13 +877,24 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     // (bool) under_in = true
     // (bool) over_in = false
     // (bool) qqq = true
-    printf("under=%d over=%d qqq=%d\n",
-        static_cast<int>(under_in), // 1 !!!
-        static_cast<int>(over_in),
-        static_cast<int>(qqq));
+    // printf("under=%d over=%d qqq=%d\n",
+    //     static_cast<int>(under_in), // 1, so under_in = true!!!
+    //     static_cast<int>(over_in),
+    //     static_cast<int>(qqq));
+    // NOTE: We now use under_in2 and over_in2 to help the debugger to distinguish
+    // these variables from those later in the outer scope.
+    // NOTE: In fact it is not the debugger that fucks up, it is the Watch window.
+    // What happens is that the outer scope uninitialized bools get read and they
+    // are both false.
+    printf("under_in = %s\nover_in = %s\nqqq = %s\n",
+       under_in2 ? "true" : "false",
+       over_in2  ? "true" : "false",
+       qqq       ? "true" : "false");
 
-    if (qqq)
-      return write(buffer, under_in ? dec_sig_under2 : dec_sig_over2, dec_exp);
+    if (qqq) {
+      // Only one of dec_sig_under2 or dec_sig_over2 are in the rounding interval.
+      return write(buffer, under_in2 ? dec_sig_under2 : dec_sig_over2, dec_exp);
+    }
   }
 
   uint64_t dec_sig_over = dec_sig_under + 1;
