@@ -655,6 +655,8 @@ const uint128 pow10_significands[] = {
 };
 
 // Computes 128-bit result of multiplication of two 64-bit unsigned integers.
+// RG: for the #else algo see:
+// https://stackoverflow.com/questions/78966255/portable-implementation-of-computing-high-64-bits-in-widening-128-bit-multiplica
 auto umul128(uint64_t x, uint64_t y) noexcept -> uint128_t {
 #ifdef __SIZEOF_INT128__
   return uint128_t(x) * y;
@@ -693,6 +695,19 @@ auto umul192_upper64_modified(uint64_t pow10_hi, uint64_t pow10_lo,
 }
 
 // log10_2_sig = round(log10(2) * 2**log10_2_exp)
+// NOTE: We berekenen hier een scaled-up waarde van: log10(2) ≈ 0,30103.
+// Scaled-up by 2^41 and truncated:
+// floor(log10(2) * 2^41) = 661'971'961'083.
+// NOTE: it is not round() but floor()
+// NOTE: We scale it up by 2^41 so it (i.e. log10(2)) can be represented
+// as an integer for fixed-point arithmetic. Multiplying by e and then
+// shifting right by 41 scales it back down to approximate log10(2^e).
+// NOTE: 41 is a chosen fixed-point precision: it gives 41 binary fractional
+// bits for the approximation of log10(2). That precision is enough for the
+// exponent range this code needs, while keeping the scaled value and its
+// products within the integer types used. The specific value isn’t
+// mathematically unique; another precision could work with a matching constant
+// and verified bounds.
 constexpr int64_t log10_2_sig = 661'971'961'083;
 constexpr int log10_2_exp = 41;
 
