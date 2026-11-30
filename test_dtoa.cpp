@@ -15,7 +15,7 @@
 #include <limits>
 
 double values[] = {
-    6.66e33,
+    6.54e23,
     0.0, -0.0,
     0.1, 1.0 / 3.0,
     1e-6, 1e-7, 1e20, 1e21, // notation boundaries
@@ -101,9 +101,13 @@ int main()
         char* end2 = xjb64(v, buf2);
         std::string_view str2(buf2, end2 - buf2);
 
-        char buf3[25]{};  // // buf size >= 25 bytes
-        char* end3 = schubfach::dtoa(v, buf3);
-        std::string_view str3(buf3, end3 - buf3);
+        // NOTE NOTE NOTE: Huge Debugger scoping probs:
+        // Because we have another buf3 later in the outer scope, this buf3
+        // is not found by the debugger. It only finds the outer scoped one.
+        // Renaming solves it. But this is a HUGE bug.
+        char buf3qqq[44]{};  // // buf size >= 25 bytes
+        char* end3 = schubfach::dtoa(v, buf3qqq);
+        std::string_view str3(buf3qqq, end3 - buf3qqq);
 
         // if (str1 != str2) {
         //     std::cout << "Mismatch for value: " << v << '\n';
@@ -130,7 +134,7 @@ int main()
         printf("v%d:\t\t%.17g\n", i++, v);
         printf("zmij:\t\t%.*s\n", static_cast<int>(end1 - buf1), buf1);
         printf("xjb:\t\t%.*s\n", static_cast<int>(end2 - buf2), buf2);
-        printf("schubfach:\t%.*s\n", static_cast<int>(end3 - buf3), buf3);
+        printf("schubfach:\t%.*s\n", static_cast<int>(end3 - buf3qqq), buf3qqq);
         printf("\n");
     }
     ///////////////

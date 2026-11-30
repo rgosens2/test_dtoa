@@ -886,10 +886,10 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
     // NOTE: In fact it is not the debugger that fucks up, it is the Watch window.
     // What happens is that the outer scope uninitialized bools get read and they
     // are both false.
-    printf("under_in = %s\nover_in = %s\nqqq = %s\n",
-       under_in2 ? "true" : "false",
-       over_in2  ? "true" : "false",
-       qqq       ? "true" : "false");
+    // printf("under_in = %s\nover_in = %s\nqqq = %s\n",
+    //    under_in2 ? "true" : "false",
+    //    over_in2  ? "true" : "false",
+    //    qqq       ? "true" : "false");
 
     if (qqq) {
       // Only one of dec_sig_under2 or dec_sig_over2 are in the rounding interval.
