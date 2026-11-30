@@ -712,6 +712,7 @@ constexpr int64_t log10_2_sig = 661'971'961'083;
 constexpr int log10_2_exp = 41;
 
 // Computes floor(log10(pow(2, e))) for e <= 5456721.
+// NOTE: Machtsregel: log10(2^e) = e * log10(2)
 auto floor_log10_pow2(int e) noexcept -> int {
   return e * log10_2_sig >> log10_2_exp;
 }
