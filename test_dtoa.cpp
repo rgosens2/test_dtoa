@@ -108,7 +108,7 @@ int main()
         // See: 
         // https://github.com/microsoft/vscode-cpptools/issues/6732
         // https://stackoverflow.com/questions/65543628/vs-code-debugger-lldb-does-not-show-correct-value
-        // But this is a HUGE bug.
+        // This is a HUGE bug.
 
         // NOTE: Using Vadim Chugunov's CodeLLDB debug adapter fixes the problem:
         // To use CodeLLDB (vadimcn.vscode-lldb), set "type": "lldb" in 
