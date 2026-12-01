@@ -15,7 +15,7 @@
 
 
 double values[] = {
-    6.54e23,
+    6.54e32,
     0.0, -0.0,
     0.1, 1.0 / 3.0,
     1e-6, 1e-7, 1e20, 1e21, // notation boundaries
