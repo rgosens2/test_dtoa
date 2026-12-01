@@ -1154,6 +1154,9 @@ ZMIJ_INLINE auto to_decimal(UInt bin_sig, int64_t raw_exp, bool regular,
   // d0 - shorter underestimate, u0 - shorter overestimate
   // d1 - longer underestimate,  u1 - longer overestimate
   uint128 pow10 = d.pow10_significands[-dec_exp - 1];
+  // RG: Here the primary scaled product p is calculated. This reduces the
+  // number of 192-bit multiplications to one (instead of three for Schubfach).
+  // NOTE: This is for ordinary finite, normal double values with zmij::write().
   uint128 p = umul192_hi128(pow10.hi, pow10.lo, bin_sig << shift);
 
   uint64_t integral = p.hi >> extra_shift;
@@ -1185,6 +1188,9 @@ ZMIJ_INLINE auto scale(uint64_t bin_sig, int bin_exp, int dec_exp) noexcept
   int point_shift = shift - compute_exp_shift(bin_exp, dec_exp);
   assert(point_shift >= 1 && point_shift < 64);
   uint128 pow10 = static_data.pow10_significands[-dec_exp];
+  // RG: Here the primary scaled product p is calculated. This reduces the
+  // number of 192-bit multiplications to one (instead of three for Schubfach).
+  // NOTE: This is for precision-based formatting with zmij::write_fixed().
   uint128 p = umul192_hi128(pow10.hi, pow10.lo + 1, uint64_t(bin_sig) << shift);
   return {p.hi >> point_shift, p.hi << (64 - point_shift), p.lo};
 }

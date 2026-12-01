@@ -159,7 +159,7 @@ int main()
 
     printf("Starting performance test with %d runs...\n", num_runs);
 
-/* 
+///* 
     // zmij ///////////////////////////////////////////////
     printf("zmij:\t\t");
     char buf[zmij::double_buffer_size]{};
@@ -219,7 +219,7 @@ int main()
     //printf("%.*s\n", static_cast<int>(end3 - buf3), buf3);
     printf("%10.2f ns\n", elapsed3*1e9);
     ///////////////////////////////////////////////////////
-*/
+//*/
 
     // null
     printf("null:\t\t");
