@@ -4,6 +4,8 @@
 #include <string_view>
 #include <system_error>
 #include <chrono>
+#include <cmath>
+#include <limits>
 #include <cstdio>
 
 #include "zmij/zmij.h"
@@ -11,8 +13,6 @@
 #include "schubfach/schubfach.h"
 
 
-#include <cmath>
-#include <limits>
 
 double values[] = {
     6.54e23,
