@@ -1153,6 +1153,9 @@ ZMIJ_INLINE auto to_decimal(UInt bin_sig, int64_t raw_exp, bool regular,
   //
   // d0 - shorter underestimate, u0 - shorter overestimate
   // d1 - longer underestimate,  u1 - longer overestimate
+  // RG: pow10_significands operator[] is overloaded and can take negative
+  // values, it is not a raw array. [] Takes the decimal exponent key which
+  // can be negative, e.g. -9 for 10^-9
   uint128 pow10 = d.pow10_significands[-dec_exp - 1];
   // RG: Here the primary scaled product p is calculated. This reduces the
   // number of 192-bit multiplications to one (instead of three for Schubfach).
