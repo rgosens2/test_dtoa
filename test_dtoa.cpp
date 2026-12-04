@@ -104,7 +104,7 @@ int main()
         // NOTE NOTE NOTE: Huge Debugger scoping probs:
         // Because we have another buf3 later in the outer scope, this buf3
         // is not found by the debugger. It only finds the outer scoped one.
-        // Renaming solves it. 
+        // Renaming to buf3qqq solves it. 
         // See: 
         // https://github.com/microsoft/vscode-cpptools/issues/6732
         // https://stackoverflow.com/questions/65543628/vs-code-debugger-lldb-does-not-show-correct-value
