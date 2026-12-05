@@ -994,6 +994,6 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
 
   // Both dec_sig_under and dec_sig_over are in the interval - pick the closest.
   int cmp = scaled_sig - ((dec_sig_under + dec_sig_over) << 1); // RG: *4 /2 = *2 = <<1
-  bool under_closer = cmp < 0 || cmp == 0 && (dec_sig_under & 1) == 0;
+  bool under_closer = cmp < 0 || cmp == 0 && (dec_sig_under & 1) == 0; // RG: if cmp==0 check for even (lsb=0)
   return write(buffer, under_closer ? dec_sig_under : dec_sig_over, dec_exp);
 }
