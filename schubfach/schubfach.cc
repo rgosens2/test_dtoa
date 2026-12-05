@@ -3,6 +3,8 @@
 // Copyright (c) 2025 - present, Victor Zverovich
 // Distributed under the MIT license (see LICENSE).
 
+// See: https://vitaut.net/posts/2025/smallest-dtoa/
+
 #include "schubfach.h"
 
 #include <assert.h>  // assert
@@ -26,8 +28,8 @@ struct uint128 {
   }
 };
 
-#ifdef __SIZEOF_INT128__
-using uint128_t = unsigned __int128;
+#ifdef __SIZEOF_INT128__ // RG: Clang compiler definition
+using uint128_t = unsigned __int128; // RG: Clang compiler definition
 #else
 using uint128_t = uint128;
 #endif  // __SIZEOF_INT128__
@@ -717,20 +719,54 @@ auto floor_log10_pow2(int e) noexcept -> int {
   return e * log10_2_sig >> log10_2_exp;
 }
 
+// NOTE: 
+// This is a fast fixed-point routine that writes exactly eight decimal digits.
+// It is called after schubfach has produced the final decimal significand and
+// split it into two parts:
+// 8 digits for hi
+// up to 8 digits for lo
+// Rather than repeatedly using % 10 or / 10, it uses:
+// 1. A precomputed fixed-point approximation of division.
+// 2. Multiplication by 10 to reveal one decimal digit at a time.
+// NOTE: 
+// We have to print at most 17 significant digits,
+// matching std::numeric_limits<double>::max_digits10.
+// It is done this way:
+// In write();
+// 1 digit is written directly.
+// Then the decimal point . is written.
+// Here:
+// 8 digits are written for the first digit group.
+// up to 8 digits are written for the final group.
+// NOTE: n is an 8-digit block (0 through 99,999,999)
 auto write8digits(char* buffer, unsigned n) noexcept -> char* {
   // Based on Division-Free Binary-to-Decimal Conversion:
   // https://inria.hal.science/hal-00864293/.
   constexpr int shift = 28;
-  constexpr uint64_t magic = 193'428'131'138'340'668;
+  constexpr uint64_t magic = 193'428'131'138'340'668; // RG: approx. 2^84 / 100,000,000
+  
+  // RG: First +1 *2^28. Then *magic, then /2^84 effectively divides by 100,000,000 
   unsigned y =
-      static_cast<uint64_t>(umul128((uint64_t(n) + 1) << shift, magic) >> 84) -
+      static_cast<uint64_t>(umul128((uint64_t(n) + 1) << shift, magic) >> 84) - 
       1;
+
+  // RG: extract each digit one-by-one by doing: *10 then /2^28
   for (int i = 0; i < 8; ++i) {
     unsigned t = 10 * y;
     *buffer++ = '0' + (t >> shift);
-    y = t & ((1 << shift) - 1);
+    y = t & ((1 << shift) - 1); // RG: get the next fraction. NOTE: & mask: 0b1000000... - 1 = 0b0111111... 
   }
   return buffer;
+}
+
+// RG: Simple implementation with division
+// This is slower: ~19ns vs ~15ns
+auto write8digits2(char* buffer, unsigned n) noexcept -> char* {
+  for (int i = 7; i >= 0; --i) {
+    buffer[i] = '0' + n % 10;
+    n /= 10;
+  }
+  return buffer + 8;
 }
 
 const uint64_t pow10[] = {
@@ -765,28 +801,28 @@ char* write(char* buffer, uint64_t dec_sig, int dec_exp) noexcept {
 
   constexpr int pow10_8 = 100'000'000;
   unsigned hi = static_cast<unsigned>(dec_sig / pow10_8);
-  *buffer++ = '0' + hi / pow10_8;
-  *buffer++ = '.';
-  buffer = write8digits(buffer, hi % pow10_8);
+  *buffer++ = '0' + hi / pow10_8; // RG: write first digit; this becomes an ascii char 0-9
+  *buffer++ = '.'; // RG: write the decimal point
+  buffer = write8digits(buffer, hi % pow10_8); // RG: write hi 8 digits
   unsigned lo = static_cast<unsigned>(dec_sig % pow10_8);
-  if (lo != 0) buffer = write8digits(buffer, lo);
+  if (lo != 0) buffer = write8digits(buffer, lo); // RG: write lo 8 digits if needed
 
   // Remove trailing zeros.
   while (buffer[-1] == '0') --buffer;
 
-  *buffer++ = 'e';
-  char sign = '+';
+  *buffer++ = 'e'; // RG: write exponent char e
+  char sign = '+'; // RG: write + or - sign for exponent
   if (dec_exp < 0) {
     sign = '-';
     dec_exp = -dec_exp;
   }
   *buffer++ = sign;
-  if (dec_exp >= 100) {
-    *buffer++ = '0' + dec_exp / 100;
+  if (dec_exp >= 100) { // RG: if dec_exp has 3 digits
+    *buffer++ = '0' + dec_exp / 100; // RG: write the first digit 
     dec_exp %= 100;
   }
-  *buffer++ = '0' + dec_exp / 10;
-  *buffer++ = '0' + dec_exp % 10;
+  *buffer++ = '0' + dec_exp / 10; // RG: write the next digit 
+  *buffer++ = '0' + dec_exp % 10; // RG: write the next digit 
   return buffer;
 }
 
@@ -957,7 +993,7 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
   }
 
   // Both dec_sig_under and dec_sig_over are in the interval - pick the closest.
-  int cmp = scaled_sig - ((dec_sig_under + dec_sig_over) << 1);
+  int cmp = scaled_sig - ((dec_sig_under + dec_sig_over) << 1); // RG: *4 /2 = *2 = <<1
   bool under_closer = cmp < 0 || cmp == 0 && (dec_sig_under & 1) == 0;
   return write(buffer, under_closer ? dec_sig_under : dec_sig_over, dec_exp);
 }

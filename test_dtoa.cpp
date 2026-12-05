@@ -11,6 +11,7 @@
 #include "zmij/zmij.h"
 #include "xjb/xjb64.h"
 #include "schubfach/schubfach.h"
+#include "simple/simple.h"
 
 
 
@@ -76,9 +77,17 @@ int main()
 
     // Output:
     // rg@MacBook-Air-M2 test_dtoa % ./test_dtoa
-    // Starting performance test with 1000000000 runs...
-    // zmij:	"3.14159"	6.20 ns
-    // xjb:	    "3.14159"	6.54 ns
+    // Starting performance test with 1000000000 runs...    
+    // zmij:		      6.21 ns
+    // xjb:		          7.40 ns
+    // schubfach:	     16.10 ns
+    // simple:         2000.00 ns
+    // null:		      0.29 ns
+
+    // NOTE: Bij 1'000'000'000 (10^9) runs zie je ook makkelijk het aantal sec
+    // dat de de hele test duurt: 6.21 ns * 1000000000 = 6.21 sec.
+    // Bij simple duurt de test ~2000 sec = 33 min. Ondoenlijk dus bij 10^9 runs.
+    // Dit is duidelijk een heel andere cat
 
     // NOTE: we need high num_runs otherwise timings will not be correct and
     // we might get different timings in Debugger and Terminal.
@@ -124,6 +133,12 @@ int main()
         char* end3 = schubfach::dtoa(v, buf3qqq);
         std::string_view str3(buf3qqq, end3 - buf3qqq);
 
+        // char buf4[64]{};
+        // char* end4 = simple_dtoa(v, buf4);
+        // std::string_view str4(buf4, end4 - buf4);
+
+        
+
         // if (str1 != str2) {
         //     std::cout << "Mismatch for value: " << v << '\n';
         //     std::cout << "zmij: " << std::quoted(str1) << '\n';
@@ -150,6 +165,7 @@ int main()
         printf("zmij:\t\t%.*s\n", static_cast<int>(end1 - buf1), buf1);
         printf("xjb:\t\t%.*s\n", static_cast<int>(end2 - buf2), buf2);
         printf("schubfach:\t%.*s\n", static_cast<int>(end3 - buf3qqq), buf3qqq);
+        //printf("simple:\t\t%.*s\n", static_cast<int>(end4 - buf4), buf4);
         printf("\n");
         i++;
     }
@@ -218,6 +234,26 @@ int main()
     //std::cout << std::quoted(str3) << '\t';
     //printf("%.*s\n", static_cast<int>(end3 - buf3), buf3);
     printf("%10.2f ns\n", elapsed3*1e9);
+    ///////////////////////////////////////////////////////
+
+
+    // simple //////////////////////////////////////////
+    // printf("simple:\t\t");
+    // char buf4[25]{}; // buf size >= 25 bytes
+
+    // char* end4 = nullptr;
+
+    // perf p4;
+    // for (uint i = 0; i < num_runs; ++i) {
+    //     //end4 = dtoa(3.14159e00, buf4);
+    //     end4 = simple_dtoa(values[i % std::size(values)], buf4);
+    // }
+    // double elapsed4 = p4.elapsed()/num_runs;
+
+    // //std::string_view str4(buf4, end4 - buf4);
+    // //std::cout << std::quoted(str4) << '\t';
+    // //printf("%.*s\n", static_cast<int>(end4 - buf4), buf4);
+    // printf("%10.2f ns\n", elapsed4*1e9);
     ///////////////////////////////////////////////////////
 //*/
 
