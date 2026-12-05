@@ -87,7 +87,7 @@ int main()
     // NOTE: Bij 1'000'000'000 (10^9) runs zie je ook makkelijk het aantal sec
     // dat de de hele test duurt: 6.21 ns * 1000000000 = 6.21 sec.
     // Bij simple duurt de test ~2000 sec = 33 min. Ondoenlijk dus bij 10^9 runs.
-    // Dit is duidelijk een heel andere cat
+    // Dit geeft duidelijk aan dat een snel dtoa algo belangrijk is.
 
     // NOTE: we need high num_runs otherwise timings will not be correct and
     // we might get different timings in Debugger and Terminal.
