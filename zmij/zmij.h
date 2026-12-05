@@ -815,6 +815,8 @@ auto write_big(char* out, size_t n, Float value) noexcept -> size_t;
 template <typename Float>
 ZMIJ_CONSTEXPR20 auto write_big(char* out, size_t n, Float value, int precision,
                                 format fmt) noexcept -> size_t;
+// RG: explicit specialization: a special version of the existing template
+// for a particular type i.e. float. It reroutes float to double.                               
 template <>
 inline auto write_big(char* out, size_t n, float value, int precision,
                       format fmt) noexcept -> size_t {
