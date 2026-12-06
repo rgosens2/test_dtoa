@@ -865,6 +865,7 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
   // RG: four possible return write()'s below
 
   // Handle small integers.
+  // RG: This is section 8.3 in the paper: A fast path when q < 0 and v ∈ Z
   if ((bin_exp < 0) & (bin_exp >= -num_sig_bits)) { // RG: & is intentional to avoid the branch
     uint64_t f = bin_sig >> -bin_exp;
     if (f << -bin_exp == bin_sig) return write(buffer, f, 0);
