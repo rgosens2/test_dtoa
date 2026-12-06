@@ -821,8 +821,8 @@ char* write(char* buffer, uint64_t dec_sig, int dec_exp) noexcept {
     *buffer++ = '0' + dec_exp / 100; // RG: write the first digit 
     dec_exp %= 100;
   }
-  *buffer++ = '0' + dec_exp / 10; // RG: write the next digit 
-  *buffer++ = '0' + dec_exp % 10; // RG: write the next digit 
+  *buffer++ = '0' + dec_exp / 10; // RG: write the first (or second) digit 
+  *buffer++ = '0' + dec_exp % 10; // RG: write the second (or third) digit 
   return buffer;
 }
 
@@ -862,8 +862,10 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
   bin_sig ^= implicit_bit;
   bin_exp -= num_sig_bits + 1023;  // Remove the exponent bias.
 
+  // RG: four possible return write()'s below
+
   // Handle small integers.
-  if ((bin_exp < 0) && (bin_exp >= -num_sig_bits)) { // RG: changed & into &&
+  if ((bin_exp < 0) & (bin_exp >= -num_sig_bits)) { // RG: & is intentional to avoid the branch
     uint64_t f = bin_sig >> -bin_exp;
     if (f << -bin_exp == bin_sig) return write(buffer, f, 0);
   }
@@ -910,7 +912,7 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
   upper = umul192_upper64_modified(pow10_hi, pow10_lo, upper << shift);
 
   uint64_t dec_sig_under = scaled_sig >> 2; // RG: divide by 4 to scale back
-  uint64_t bin_sig_lsb = bin_sig & 1;
+  uint64_t bin_sig_lsb = bin_sig & 1; // RG: 0 or 1, used for roundTiesToEven
 
   if (dec_sig_under >= 10) {
     // RG: Two wide candidates corresponding to dec_exp+1 (k+1), from which
