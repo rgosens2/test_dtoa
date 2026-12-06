@@ -911,80 +911,26 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
 
   uint64_t dec_sig_under = scaled_sig >> 2; // RG: divide by 4 to scale back
   uint64_t bin_sig_lsb = bin_sig & 1;
+
   if (dec_sig_under >= 10) {
+    // RG: Two wide candidates corresponding to dec_exp+1 (k+1), from which
+    // AT MOST ONE can fall into the rounding interval:
     // Compute the significands of the under- and overestimate.
     uint64_t dec_sig_under2 = 10 * (dec_sig_under / 10);
     uint64_t dec_sig_over2 = dec_sig_under2 + 10;
     // Check if the under- and overestimates are in the interval.
-    bool under_in2 = lower + bin_sig_lsb <= (dec_sig_under2 << 2);
-    bool over_in2 = (dec_sig_over2 << 2) + bin_sig_lsb <= upper;
-    bool qqq = (under_in2 != over_in2);
-
-    // NOTE: When we have scope_test = 666 in the outer scope the Locals window
-    // will show: 
-    // "scope_test = 0"
-    // "scope_test #2 = 0"
-    // So it knows there is a second scope_test variable but cannot read this
-    // local scope_test value. Hovering over this scope_test shows "0";
-    // Debugger Console shows the correct value:
-    // -exec frame variable scope_test
-    // (int) scope_test = 33
-    // This is a huge bug.
-    int scope_test = 33;
-    if (scope_test == 33) {
-      //printf("inner_scope\n");
-    }
-
-    // NOTE: als we hier de namen under_in en over_in gebruiken ziet 
-    // de GUI Debugger Locals/Watch window deze aan voor under_in en over_in
-    // hier beneden in de outer scope.s Dit is fout.
-    // NOTE: It is this issue:
-    // https://github.com/microsoft/vscode-cpptools/issues/6732
-    // https://stackoverflow.com/questions/65543628/vs-code-debugger-lldb-does-not-show-correct-value
-    // https://github.com/microsoft/vscode-cpptools/issues/14888
-    // Watch window shows wrong value (scope bug) 6732
-    // NOTE: VS Code GUI Debugger fucks up.
-    // Debugger shows under_in = false and over_in = false
-    // But those are not the correct values:
-    // under=1 over=0 qqq=1
-    // LLDB Debug Console is correct:
-    // -exec frame variable under_in over_in qqq
-    // (bool) under_in = true
-    // (bool) over_in = false
-    // (bool) qqq = true
-    // printf("under=%d over=%d qqq=%d\n",
-    //     static_cast<int>(under_in), // 1, so under_in = true!!!
-    //     static_cast<int>(over_in),
-    //     static_cast<int>(qqq));
-    // NOTE: When looping 1000000000 and using printf totally hangs and crashes
-    // VS Code and macOS. So must not use that when doing the looping/benchmark
-    // part of the code. We can only use this when testing values end testing
-    // the scope bug.
-    // NOTE: We now use under_in2 and over_in2 to help the debugger to distinguish
-    // these variables from those later in the outer scope.
-    // NOTE: In fact it is not the debugger that fucks up, it is the Watch window.
-    // What happens is that the outer scope uninitialized bools get read and they
-    // are both false.
-    // printf("under_in = %s\nover_in = %s\nqqq = %s\n",
-    //    under_in2 ? "true" : "false",
-    //    over_in2  ? "true" : "false",
-    //    qqq       ? "true" : "false");
-    // NOTE: Using Vadim Chugunov's CodeLLDB debug adapter fixes the problem:
-    // To use CodeLLDB (vadimcn.vscode-lldb), set "type": "lldb" in 
-    // .vscode/launch.json
-
-    if (qqq) {
+    bool under_in = lower + bin_sig_lsb <= (dec_sig_under2 << 2);
+    bool over_in = (dec_sig_over2 << 2) + bin_sig_lsb <= upper;
+    if (under_in != over_in) {
       // Only one of dec_sig_under2 or dec_sig_over2 are in the rounding interval.
-      return write(buffer, under_in2 ? dec_sig_under2 : dec_sig_over2, dec_exp);
+      return write(buffer, under_in ? dec_sig_under2 : dec_sig_over2, dec_exp);
     }
   }
 
-  int scope_test = 666;
-  if (scope_test == 666) {
-    //printf("outer_scope\n");
-  }
-
+  // RG: Two narrow candidates corresponding to dec_exp (k) with AT LEAST ONE
+  // belonging to the interval:
   uint64_t dec_sig_over = dec_sig_under + 1;
+
   bool under_in = lower + bin_sig_lsb <= (dec_sig_under << 2);
   bool over_in = (dec_sig_over << 2) + bin_sig_lsb <= upper;
   if (under_in != over_in) {
@@ -994,6 +940,6 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
 
   // Both dec_sig_under and dec_sig_over are in the interval - pick the closest.
   int cmp = scaled_sig - ((dec_sig_under + dec_sig_over) << 1); // RG: *4 /2 = *2 = <<1
-  bool under_closer = cmp < 0 || cmp == 0 && (dec_sig_under & 1) == 0; // RG: if cmp==0 check for even (lsb=0)
+  bool under_closer = cmp < 0 || cmp == 0 && (dec_sig_under & 1) == 0; // RG: if cmp==0 pick even (lsb=0)
   return write(buffer, under_closer ? dec_sig_under : dec_sig_over, dec_exp);
 }
