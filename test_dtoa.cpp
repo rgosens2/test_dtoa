@@ -139,6 +139,7 @@ int main()
         // char* end4 = simple_dtoa(v, buf4);
         // std::string_view str4(buf4, end4 - buf4);
 
+        // Call statically, no need to instantiate
         //std::string str5 = schubfach_java::DoubleToDecimal::toString(v);
 
         // if (str1 != str2) {

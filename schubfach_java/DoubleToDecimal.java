@@ -329,6 +329,7 @@ final public class DoubleToDecimal {
                 int mq = -Q_MIN + 1 - bq;
                 long c = C_MIN | t;
                 // The fast path discussed in section 8.2 of [1].
+                // RG: This is in section 8.3 not 8.2
                 if (0 < mq & mq < P) {
                     long f = c >> mq;
                     if (f << mq == c) {

@@ -853,6 +853,8 @@ private:
             if (bq != 0) {
                 const int mq = -Q_MIN + 1 - bq;
                 const std::int64_t c = C_MIN | t;
+                // RG: This is section 8.3
+                // NOTE: Here mq = -q
                 if ((0 < mq) & (mq < P)) {
                     const std::int64_t f = c >> mq;
                     if ((f << mq) == c) {
