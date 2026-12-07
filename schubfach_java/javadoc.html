@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DoubleToDecimal (Javadoc)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; max-width: 820px; margin: 2rem auto; padding: 0 1rem; color: #1f2328; }
+    h1, h2, h3 { border-bottom: 1px solid #d0d7de; padding-bottom: 0.3em; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #f6f8fa; padding: 0.15em 0.35em; border-radius: 4px; font-size: 0.9em; }
+    .signature { background: #f6f8fa; padding: 0.75rem 1rem; border-left: 3px solid #0969da; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 1rem 0; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p>Package <code>math</code></p>
+    <h1>Class <code>DoubleToDecimal</code></h1>
+    <div class="signature">public final class DoubleToDecimal</div>
+    <p>This class exposes a method to render a <code>double</code> as a string.</p>
+    <dl>
+      <dt>Author:</dt>
+      <dd>Raffaello Giulietti</dd>
+    </dl>
+  </header>
+
+  <main>
+    <h2>Method Detail</h2>
+
+    <section id="toString">
+      <h3><code>toString</code></h3>
+      <div class="signature">public static String toString(double v)</div>
+
+      <p>Returns a string rendering of the <code>double</code> argument.</p>
+
+      <p>The characters of the result are all drawn from the ASCII set.
+      <ul>
+        <li>Any NaN, whether quiet or signaling, is rendered as
+        <code>"NaN"</code>, regardless of the sign bit.</li>
+        <li>The infinities +&infin; and -&infin; are rendered as
+        <code>"Infinity"</code> and <code>"-Infinity"</code>, respectively.</li>
+        <li>The positive and negative zeroes are rendered as
+        <code>"0.0"</code> and <code>"-0.0"</code>, respectively.</li>
+        <li>A finite negative <code>v</code> is rendered as the sign
+        '<code>-</code>' followed by the rendering of the magnitude -<code>v</code>.</li>
+        <li>A finite positive <code>v</code> is rendered in two stages:
+          <ul>
+            <li><em>Selection of a decimal</em>: A well-defined
+            decimal <i>d</i><sub><code>v</code></sub> is selected
+            to represent <code>v</code>.</li>
+            <li><em>Formatting as a string</em>: The decimal
+            <i>d</i><sub><code>v</code></sub> is formatted as a string,
+            either in plain or in computerized scientific notation,
+            depending on its value.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <p>A <em>decimal</em> is a number of the form
+      <i>d</i>&times;10<sup><i>i</i></sup>
+      for some (unique) integers <i>d</i> &gt; 0 and <i>i</i> such that
+      <i>d</i> is not a multiple of 10.
+      These integers are the <em>significand</em> and
+      the <em>exponent</em>, respectively, of the decimal.
+      The <em>length</em> of the decimal is the (unique)
+      integer <i>n</i> meeting
+      10<sup><i>n</i>-1</sup> &le; <i>d</i> &lt; 10<sup><i>n</i></sup>.</p>
+
+      <p>The decimal <i>d</i><sub><code>v</code></sub>
+      for a finite positive <code>v</code> is defined as follows:
+      <ul>
+        <li>Let <i>R</i> be the set of all decimals that round to <code>v</code>
+        according to the usual round-to-closest rule of
+        IEEE 754 floating-point arithmetic.</li>
+        <li>Let <i>m</i> be the minimal length over all decimals in <i>R</i>.</li>
+        <li>When <i>m</i> &ge; 2, let <i>T</i> be the set of all decimals
+        in <i>R</i> with length <i>m</i>.
+        Otherwise, let <i>T</i> be the set of all decimals
+        in <i>R</i> with length 1 or 2.</li>
+        <li>Define <i>d</i><sub><code>v</code></sub> as
+        the decimal in <i>T</i> that is closest to <code>v</code>.
+        Or if there are two such decimals in <i>T</i>,
+        select the one with the even significand (there is exactly one).</li>
+      </ul>
+
+      <p>The (uniquely) selected decimal <i>d</i><sub><code>v</code></sub>
+      is then formatted.</p>
+
+      <p>Let <i>d</i>, <i>i</i> and <i>n</i> be the significand, exponent and
+      length of <i>d</i><sub><code>v</code></sub>, respectively.
+      Further, let <i>e</i> = <i>n</i> + <i>i</i> - 1 and let
+      <i>d</i><sub>1</sub>&hellip;<i>d</i><sub><i>n</i></sub>
+      be the usual decimal expansion of the significand.
+      Note that <i>d</i><sub>1</sub> &ne; 0 &ne; <i>d</i><sub><i>n</i></sub>.
+      <ul>
+        <li>Case -3 &le; <i>e</i> &lt; 0:
+        <i>d</i><sub><code>v</code></sub> is formatted as
+        <code>0.0</code>&hellip;<code>0</code><!--
+        --><i>d</i><sub>1</sub>&hellip;<i>d</i><sub><i>n</i></sub>,
+        where there are exactly -(<i>n</i> + <i>i</i>) zeroes between
+        the decimal point and <i>d</i><sub>1</sub>.
+        For example, 123 &times; 10<sup>-4</sup> is formatted as
+        <code>0.0123</code>.</li>
+        <li>Case 0 &le; <i>e</i> &lt; 7:
+          <ul>
+            <li>Subcase <i>i</i> &ge; 0:
+            <i>d</i><sub><code>v</code></sub> is formatted as
+            <i>d</i><sub>1</sub>&hellip;<i>d</i><sub><i>n</i></sub><!--
+            --><code>0</code>&hellip;<code>0.0</code>,
+            where there are exactly <i>i</i> zeroes
+            between <i>d</i><sub><i>n</i></sub> and the decimal point.
+            For example, 123 &times; 10<sup>2</sup> is formatted as
+            <code>12300.0</code>.</li>
+            <li>Subcase <i>i</i> &lt; 0:
+            <i>d</i><sub><code>v</code></sub> is formatted as
+            <i>d</i><sub>1</sub>&hellip;<!--
+            --><i>d</i><sub><i>n</i>+<i>i</i></sub>.<!--
+            --><i>d</i><sub><i>n</i>+<i>i</i>+1</sub>&hellip;<!--
+            --><i>d</i><sub><i>n</i></sub>.
+            There are exactly -<i>i</i> digits to the right of
+            the decimal point.
+            For example, 123 &times; 10<sup>-1</sup> is formatted as
+            <code>12.3</code>.</li>
+          </ul>
+        </li>
+        <li>Case <i>e</i> &lt; -3 or <i>e</i> &ge; 7:
+        computerized scientific notation is used to format
+        <i>d</i><sub><code>v</code></sub>.
+        Here <i>e</i> is formatted as by <code>Integer.toString(int)</code>.
+          <ul>
+            <li>Subcase <i>n</i> = 1:
+            <i>d</i><sub><code>v</code></sub> is formatted as
+            <i>d</i><sub>1</sub><code>.0E</code><i>e</i>.
+            For example, 1 &times; 10<sup>23</sup> is formatted as
+            <code>1.0E23</code>.</li>
+            <li>Subcase <i>n</i> &gt; 1:
+            <i>d</i><sub><code>v</code></sub> is formatted as
+            <i>d</i><sub>1</sub><code>.</code><i>d</i><sub>2</sub><!--
+            -->&hellip;<i>d</i><sub><i>n</i></sub><code>E</code><i>e</i>.
+            For example, 123 &times; 10<sup>-21</sup> is formatted as
+            <code>1.23E-19</code>.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <dl>
+        <dt>Parameters:</dt>
+        <dd><code>v</code> - the <code>double</code> to be rendered.</dd>
+        <dt>Returns:</dt>
+        <dd>a string rendering of the argument.</dd>
+      </dl>
+    </section>
+
+    <section id="appendTo">
+      <h3><code>appendTo</code></h3>
+      <div class="signature">public static Appendable appendTo(double v, Appendable app) throws IOException</div>
+
+      <p>Appends the rendering of the <code>v</code> to <code>app</code>.</p>
+
+      <p>The outcome is the same as if <code>v</code> were first
+      <a href="#toString"><code>rendered</code></a> and the resulting string were then
+      <code>appended</code> (<code>Appendable.append(CharSequence)</code>) to <code>app</code>.</p>
+
+      <dl>
+        <dt>Parameters:</dt>
+        <dd><code>v</code> - the <code>double</code> whose rendering is appended.</dd>
+        <dd><code>app</code> - the <code>Appendable</code> to append to.</dd>
+        <dt>Throws:</dt>
+        <dd><code>IOException</code> - If an I/O error occurs</dd>
+      </dl>
+    </section>
+  </main>
+
+</body>
+</html>

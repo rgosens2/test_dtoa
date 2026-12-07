@@ -12,6 +12,7 @@
 #include "xjb/xjb64.h"
 #include "schubfach/schubfach.h"
 #include "simple/simple.h"
+#include "schubfach_java/DoubleToDecimal.h"
 
 
 
@@ -82,6 +83,7 @@ int main()
     // xjb:		          7.40 ns
     // schubfach:	     16.10 ns
     // simple:         2000.00 ns
+    // schubfach_java:	 80.57 ns
     // null:		      0.29 ns
 
     // NOTE: Bij 1'000'000'000 (10^9) runs zie je ook makkelijk het aantal sec
@@ -137,7 +139,7 @@ int main()
         // char* end4 = simple_dtoa(v, buf4);
         // std::string_view str4(buf4, end4 - buf4);
 
-        
+        std::string str5 = schubfach_java::DoubleToDecimal::toString(v);
 
         // if (str1 != str2) {
         //     std::cout << "Mismatch for value: " << v << '\n';
@@ -166,12 +168,13 @@ int main()
         printf("xjb:\t\t%.*s\n", static_cast<int>(end2 - buf2), buf2);
         printf("schubfach:\t%.*s\n", static_cast<int>(end3 - buf3qqq), buf3qqq);
         //printf("simple:\t\t%.*s\n", static_cast<int>(end4 - buf4), buf4);
+        printf("schubfach_java:\t%s\n", str5.c_str());
         printf("\n");
         i++;
     }
     ///////////////
 
-    uint num_runs = 1'000'000'000;
+    uint num_runs = 1'000'000;//'000;
 
     printf("Starting performance test with %d runs...\n", num_runs);
 
@@ -254,6 +257,19 @@ int main()
     // //std::cout << std::quoted(str4) << '\t';
     // //printf("%.*s\n", static_cast<int>(end4 - buf4), buf4);
     // printf("%10.2f ns\n", elapsed4*1e9);
+    ///////////////////////////////////////////////////////
+
+
+    // schubfach_java /////////////////////////////////////
+    printf("schubfach_java:\t");
+
+    perf p5;
+    for (uint i = 0; i < num_runs; ++i) {
+        schubfach_java::DoubleToDecimal::toString(values[i % std::size(values)]);
+    }
+    double elapsed5 = p5.elapsed()/num_runs;
+
+    printf("%10.2f ns\n", elapsed5*1e9);
     ///////////////////////////////////////////////////////
 //*/
 
