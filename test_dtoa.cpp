@@ -288,7 +288,7 @@ int main()
     ///////////////////////////////////////////////////////
 
     // CodeLLDB HTML visualizer
-    // Set build with -O0, breakpoint on dummy, then in Debug Console:
+    // Build with -O0, set breakpoint on dummy, then in Debug Console:
     // script debugvis.render_scores("scores", "count")
     int count = 4;
     double scores[4] = {elapsed1*1e9, elapsed2*1e9, elapsed3*1e9, elapsed0*1e9};
