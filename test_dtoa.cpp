@@ -175,7 +175,7 @@ int main()
     }
     ///////////////
 
-    uint num_runs = 1'000'000'000;
+    uint num_runs = 1'000'000;//'000;
 
     printf("Starting performance test with %d runs...\n", num_runs);
 
@@ -286,4 +286,11 @@ int main()
 
     printf("%10.2f ns\n", elapsed0*1e9);
     ///////////////////////////////////////////////////////
+
+    // CodeLLDB HTML visualizer
+    // Set build with -O0, breakpoint on dummy, then in Debug Console:
+    // script debugvis.render_scores("scores", "count")
+    int count = 4;
+    double scores[4] = {elapsed1*1e9, elapsed2*1e9, elapsed3*1e9, elapsed0*1e9};
+    int dummy = 0;
 }

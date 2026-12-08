@@ -10,7 +10,10 @@
             "program": "${workspaceFolder}/test_dtoa",
             "args": [],
             "cwd": "${workspaceFolder}",
-            "preLaunchTask": "Build test_dtoa"
+            "preLaunchTask": "Build test_dtoa",
+            "initCommands": [
+                "command script import ${workspaceFolder}/debugvis.py"
+            ]
         },
         {
             "name": "Sucks at scope: Debug test_dtoa",
