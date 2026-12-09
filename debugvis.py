@@ -42,7 +42,7 @@ def render_scores(var_name="scores", count_name="count"):
         badge = (
             f" <span style='background:#0ea5e9;"
             f"color:#06111a;font-family:{sans};font-size:10px;font-weight:800;padding:2px 7px;"
-            f"border-radius:999px;margin-left:6px;letter-spacing:0.04em;'>FASTEST</span>"
+            f"border-radius:999px;margin-left:6px;letter-spacing:0.04em;'><!--FASTEST--></span>"
             if is_best
             else ""
         )

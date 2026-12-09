@@ -287,10 +287,18 @@ int main()
     printf("%10.2f ns\n", elapsed0*1e9);
     ///////////////////////////////////////////////////////
 
+    
     // CodeLLDB HTML visualizer
     // Build with -O0, set breakpoint on dummy, then in Debug Console:
     // script debugvis.render_scores("scores", "count")
     int count = 4;
     double scores[4] = {elapsed1*1e9, elapsed2*1e9, elapsed3*1e9, elapsed0*1e9};
+
+    // NOTE: Prevent the compiler from optimizing variables away at -O3
+__asm__ volatile(""
+                 : "+m"(scores[0]), "+m"(scores[1]), "+m"(scores[2]), "+m"(scores[3]), "+r"(count)
+                 :
+                 : "memory");
+
     int dummy = 0;
 }
