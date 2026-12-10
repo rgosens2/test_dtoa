@@ -686,8 +686,7 @@ auto umul128(uint64_t x, uint64_t y) noexcept -> uint128_t {
 // modified round-to-odd rounding of the result,
 // where pow10 = (pow10_hi << 63) | pow10_lo.
 // RG: Figure 8: the modified rounding function r'_o from section 9.6
-// x_hi=x1, y=y0|y1, z=z, pow10_lo=g0, pow10_hi=g1,
-// scaled_sig=cp, result=vbp|vb
+// x_hi=x1, y=y0|y1, z=z, pow10_lo=g0, pow10_hi=g1, scaled_sig=cp, result=vbp|vb
 auto umul192_upper64_modified(uint64_t pow10_hi, uint64_t pow10_lo,
                               uint64_t scaled_sig) noexcept -> uint64_t {
   uint64_t x_hi = uint64_t(umul128(pow10_lo, scaled_sig) >> 64);
