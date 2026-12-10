@@ -742,6 +742,7 @@ auto floor_log10_pow2(int e) noexcept -> int {
 // 8 digits are written for the first digit group.
 // up to 8 digits are written for the final group.
 // NOTE: n is an 8-digit block (0 through 99,999,999)
+// RG: See section 10.1
 auto write8digits(char* buffer, unsigned n) noexcept -> char* {
   // Based on Division-Free Binary-to-Decimal Conversion:
   // https://inria.hal.science/hal-00864293/.
