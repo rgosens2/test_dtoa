@@ -710,6 +710,7 @@ auto umul192_upper64_modified(uint64_t pow10_hi, uint64_t pow10_lo,
 // products within the integer types used. The specific value isn’t
 // mathematically unique; another precision could work with a matching constant
 // and verified bounds.
+// NOTE: This is section 9.1 and 9.9.1
 constexpr int64_t log10_2_sig = 661'971'961'083;
 constexpr int log10_2_exp = 41;
 
@@ -879,6 +880,7 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
   uint64_t upper = bin_sig_shifted + 2;
 
   // log10_3_over_4_sig = round(log10(3/4) * 2**log10_2_exp)
+  // RG: section 9.1.1
   constexpr int64_t log10_3_over_4_sig = -274'743'187'321; // RG: Fixed-point log10(3/4) correction for irregular intervals.
 
   // Compute the decimal exponent as floor(log10(2**bin_exp)) if regular or
@@ -890,10 +892,10 @@ char* schubfach::dtoa(double value, char* buffer) noexcept {
   auto [pow10_hi, pow10_lo] = pow10_significands[-dec_exp - dec_exp_min];
 
   // round(log2(10) * 2**log2_pow10_exp) + 1
-  constexpr int log2_pow10_sig = 217'707, log2_pow10_exp = 16; // RG: 217707 is approximately (\log_2(10) \times 2^{16})
+  constexpr int log2_pow10_sig = 217'707, log2_pow10_exp = 16; // RG: 217707 is round(log2(10) * 2^16) + 1
 
   // floor(log2(10**-dec_exp))
-  int pow10_bin_exp = -dec_exp * log2_pow10_sig >> log2_pow10_exp; // RG: >> 16 to divide by 16 to scale back
+  int pow10_bin_exp = -dec_exp * log2_pow10_sig >> log2_pow10_exp; // RG: >> 16 to divide by 2^16 to scale back
   // pow10 = ((pow10_hi << 63) | pow10_lo) * 2**(pow10_bin_exp - 126 + 1)
 
   // Shift to ensure the intermediate result in umul192_upper64_modified has
