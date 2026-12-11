@@ -36,6 +36,8 @@ using uint128_t = uint128;
 
 // 126-bit significands of overestimates of powers of 10.
 // Generated with gen-pow10.py.
+// RG: Here the comments (in contrast to the .java implementation) are correct:
+// That is the power that is stored in that slot.
 const uint128 pow10_significands[] = {
     {0x7fbbd8fe5f5e6e27, 0x497a3a2704eec3df},  // -292
     {0x4fd5679efb9b04d8, 0x5dec645863153a6c},  // -291

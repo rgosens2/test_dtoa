@@ -188,6 +188,9 @@ final class MathUtils {
     The first entry must be for an exponent of K_MIN or less.
     The last entry must be for an exponent of K_MAX or more.
      */
+    // RG: Confusing:
+    // At /* -324 */ there is stored 10^324  which we use to scale 10^-324 up.
+    // At /*  292 */ there is stored 10^-292 which we use to scale 10^292 down.
     private static final long[] g = {
         /* -324 */ 0x4F0C_EDC9_5A71_8DD4L, 0x5B01_E8B0_9AA0_D1B5L,
         /* -323 */ 0x7E7B_160E_F71C_1621L, 0x119C_A780_F767_B5EEL,

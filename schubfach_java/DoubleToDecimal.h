@@ -138,6 +138,9 @@ private:
         100'000'000'000'000'000LL,
     }};
 
+    // RG: Confusing:
+    // At /* -324 */ there is stored 10^324  which we use to scale 10^-324 up.
+    // At /*  292 */ there is stored 10^-292 which we use to scale 10^292 down.
     static constexpr std::array<std::int64_t, (K_MAX - K_MIN + 1) * 2> G{{
         /* -324 */ static_cast<std::int64_t>(0x4F0C'EDC9'5A71'8DD4ULL), static_cast<std::int64_t>(0x5B01'E8B0'9AA0'D1B5ULL),
         /* -323 */ static_cast<std::int64_t>(0x7E7B'160E'F71C'1621ULL), static_cast<std::int64_t>(0x119C'A780'F767'B5EEULL),
