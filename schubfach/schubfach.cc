@@ -37,7 +37,10 @@ using uint128_t = uint128;
 // 126-bit significands of overestimates of powers of 10.
 // Generated with gen-pow10.py.
 // RG: Here the comments (in contrast to the .java implementation) are correct:
-// The // number indicates the power of 10 that is stored in that slot.
+// The // number indicates the power of 10 that is actually stored in that slot.
+// Range of decimal exponents [K_min, K_max] from the paper: [-324, 292]
+// We need 10^-k as our scaling factor.
+// So for k = -324 we store 10^-(-324) = 10^234 as our scaling factor.
 const uint128 pow10_significands[] = {
     {0x7fbbd8fe5f5e6e27, 0x497a3a2704eec3df},  // -292
     {0x4fd5679efb9b04d8, 0x5dec645863153a6c},  // -291
