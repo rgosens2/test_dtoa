@@ -20,6 +20,11 @@ def schubfach_g(k: int):
     g0 = g & ((1 << 63) - 1) # RG: trick to do modulo 2**63
     #return r, g, hex(g1), hex(g0)
     print(f"0x{g1:016x} 0x{g0:016x} e={e} k={k}")
+    # TEST:
+    #print(10**e)        # overflow at e=309
+    #print(f"{10**e:e}") # overflow at e=309
+    # Decimal handles wide exponents cleanly
+    print(f"{Decimal(10) ** e:.0e}")
 
 print("NOTE: Lookup table stores 10^-k:")
 #for k in range(dec_exp_min, dec_exp_max + 1):
