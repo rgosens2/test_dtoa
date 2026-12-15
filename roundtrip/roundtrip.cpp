@@ -34,7 +34,7 @@ int main()
     //   roundtrip(0x0000'0000'0000'0002);
 
     const uint64_t bits_dbl_max = 0x7fef'ffff'ffff'ffffULL;
-    const uint64_t step = 0x10'000'000'000'000ULL;
+    const uint64_t step = 0x100'000'000'000ULL;
 
     //for (std::uint64_t bits = 0x0000'0000'0000'0000ULL; bits <= bits_dbl_max; bits+=1)
     for (std::uint64_t bits = 0x0000'0000'0000'0001ULL; bits <= bits_dbl_max; bits+=step)
