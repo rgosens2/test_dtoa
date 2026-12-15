@@ -43,7 +43,7 @@
             "stopAtEntry": false,
             "cwd": "${fileDirname}",
             "environment": [],
-            "externalConsole": false,
+            "externalConsole": true,
             "MIMode": "lldb",
             "targetArchitecture": "arm64",
             "preLaunchTask": "C/C++: clang build active file"
