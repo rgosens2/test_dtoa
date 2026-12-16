@@ -7,6 +7,8 @@
 #include <cmath>
 #include <limits>
 #include <cstdio>
+#include <sstream>
+#include <vector>
 
 #include "zmij/zmij.h"
 #include "xjb/xjb64.h"
@@ -51,20 +53,51 @@ struct perf {
 };
 
 
-void show_to_chars(auto... format_args)
-{
-    const size_t buf_size = 10;
-    char buf[buf_size]{};
-    std::to_chars_result result = std::to_chars(buf, buf + buf_size, format_args...);
+// void show_to_chars(auto... format_args)
+// {
+//     const size_t buf_size = 10;
+//     char buf[buf_size]{};
+//     std::to_chars_result result = std::to_chars(buf, buf + buf_size, format_args...);
+//
+//     if (result.ec != std::errc())
+//         std::cout << std::make_error_code(result.ec).message() << '\n';
+//     else
+//     {
+//         std::string_view str(buf, result.ptr - buf);
+//         std::cout << std::quoted(str) << '\n';
+//     }
+// }
 
-    if (result.ec != std::errc())
-        std::cout << std::make_error_code(result.ec).message() << '\n';
-    else
-    {
-        std::string_view str(buf, result.ptr - buf);
-        std::cout << std::quoted(str) << '\n';
+
+void generate_benchmark_html(
+    const std::vector<double>& scores,
+    const std::vector<std::string>& labels = {"zmij", "xjb", "schubfach", "null"},
+    const std::string& output_path = "scores.html",
+    const std::string& title = "scores")
+{
+    std::ostringstream cmd;
+    cmd << "python3 render_scores.py"
+        << " -o \"" << output_path << "\""
+        << " -t \"" << title << "\"";
+
+    if (!labels.empty()) {
+        cmd << " -l";
+        for (const auto& label : labels) {
+            cmd << " \"" << label << "\"";
+        }
+    }
+
+    cmd << " --";
+    for (double s : scores) {
+        cmd << " " << s;
+    }
+
+    int rc = std::system(cmd.str().c_str());
+    if (rc != 0) {
+        // Handle non-zero exit code
     }
 }
+
 
 int main()
 {
@@ -291,14 +324,19 @@ int main()
     // CodeLLDB HTML visualizer
     // Build with -O0, set breakpoint on dummy, then in Debug Console:
     // script debugvis.render_scores("scores", "count")
-    int count = 4;
-    double scores[4] = {elapsed1*1e9, elapsed2*1e9, elapsed3*1e9, elapsed0*1e9};
+//     int count = 4;
+//     double scores[4] = {elapsed1*1e9, elapsed2*1e9, elapsed3*1e9, elapsed0*1e9};
+//
+//     // NOTE: Prevent the compiler from optimizing variables away at -O3
+// __asm__ volatile(""
+//                  : "+m"(scores[0]), "+m"(scores[1]), "+m"(scores[2]), "+m"(scores[3]), "+r"(count)
+//                  :
+//                  : "memory");
+//
+//     int dummy = 0;
+    ///////////////////////////////////////////////////////
 
-    // NOTE: Prevent the compiler from optimizing variables away at -O3
-__asm__ volatile(""
-                 : "+m"(scores[0]), "+m"(scores[1]), "+m"(scores[2]), "+m"(scores[3]), "+r"(count)
-                 :
-                 : "memory");
-
-    int dummy = 0;
+    // Print benchmark values as html via python
+    std::vector<double> scores = {elapsed1*1e9, elapsed2*1e9, elapsed3*1e9, elapsed0*1e9};
+    generate_benchmark_html(scores);
 }

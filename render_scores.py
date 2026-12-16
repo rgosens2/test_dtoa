@@ -1,0 +1,126 @@
+import sys
+import json
+import argparse
+from pathlib import Path
+
+DEFAULT_LABELS = ["zmij", "xjb", "schubfach", "null"]
+
+SANS = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+
+
+def generate_html(
+    vals: list[float],
+    labels: list[str] | None = None,
+    title: str = "scores",
+    unit: str = "ns",
+    badge_text: str = "BENCHMARK VIEW",
+) -> str:
+    labels = labels or DEFAULT_LABELS
+    peak = max((abs(v) for v in vals), default=0.0)
+    fastest = min(vals, default=0.0)
+
+    rows = []
+    for i, v in enumerate(vals):
+        pct = int((abs(v) / peak) * 100) if peak > 0 else 0
+        label = labels[i] if i < len(labels) else f"item_{i}"
+        is_best = v == fastest and len(vals) > 0
+        badge = (
+            f' <span style="background:#0ea5e9;color:#06111a;font-family:{SANS};'
+            f'font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;'
+            f'margin-left:6px;letter-spacing:0.03em;">FASTEST</span>'
+            if is_best
+            else ""
+        )
+        bar_color = "#38bdf8" if is_best else "#3b82f6"
+        row_bg = "rgba(59,130,246,0.08)" if i % 2 == 0 else "rgba(255,255,255,0.02)"
+
+        rows.append(
+            f'<tr style="background:{row_bg};">'
+            f'<td style="padding:10px 12px;font-family:{SANS};font-weight:400;color:#94a3b8;border-bottom:1px solid rgba(148,163,184,0.16);">[{i}]</td>'
+            f'<td style="padding:10px 14px;font-family:{SANS};font-weight:500;color:#f8fafc;border-bottom:1px solid rgba(148,163,184,0.16);">{label}{badge}</td>'
+            f'<td style="padding:10px 14px;font-family:{SANS};font-weight:400;font-variant-numeric:tabular-nums;color:#93c5fd;text-align:right;white-space:nowrap;border-bottom:1px solid rgba(148,163,184,0.16);">{v:.2f} {unit}</td>'
+            f'<td style="padding:10px 14px;width:280px;border-bottom:1px solid rgba(148,163,184,0.16);">'
+            f'<div style="width:100%;height:18px;background:#0f172a;border:1px solid rgba(148,163,184,0.22);border-radius:999px;overflow:hidden;padding:2px;box-sizing:border-box;">'
+            f'<div style="width:{pct}%;min-width:6px;height:100%;background:{bar_color};border-radius:999px;"></div>'
+            f'</div>'
+            f'</td>'
+            f'</tr>'
+        )
+
+    return (
+        f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{title}</title>'
+        f'<style>body {{ font-family: {SANS}; font-weight: 400; -webkit-font-smoothing: antialiased; }}</style></head>'
+        f'<body style="margin:0;padding:18px;background:#0b1120;color:#f8fafc;font-family:{SANS};font-weight:400;">'
+        f'<div style="display:inline-block;border-radius:14px;padding:14px 16px;'
+        f'background:#111827;border:1px solid rgba(59,130,246,0.35);'
+        f'box-shadow:0 12px 32px rgba(0,0,0,0.45);">'
+        f'<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;">'
+        f'<span style="font-family:{SANS};font-size:15px;font-weight:600;letter-spacing:0.02em;color:#60a5fa;">'
+        f'{title} (n={len(vals)})</span>'
+        f'<span style="font-family:{SANS};font-size:11px;font-weight:500;color:#93c5fd;'
+        f'background:rgba(59,130,246,0.14);border:1px solid rgba(59,130,246,0.35);'
+        f'padding:2px 8px;border-radius:999px;">{badge_text}</span>'
+        f'</div>'
+        f'<table style="border-collapse:collapse;width:auto;font-family:{SANS};">'
+        f'<thead>'
+        f'<tr style="text-align:left;color:#cbd5e1;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;'
+        f'background:#1e293b;">'
+        f'<th style="padding:10px 12px;font-weight:500;border-bottom:2px solid #3b82f6;border-top-left-radius:8px;">Idx</th>'
+        f'<th style="padding:10px 14px;font-weight:500;border-bottom:2px solid #3b82f6;">Algorithm</th>'
+        f'<th style="padding:10px 14px;font-weight:500;text-align:right;border-bottom:2px solid #3b82f6;">Time</th>'
+        f'<th style="padding:10px 14px;font-weight:500;border-bottom:2px solid #3b82f6;border-top-right-radius:8px;">Bar</th>'
+        f'</tr>'
+        f'</thead>'
+        f'<tbody>{"".join(rows)}</tbody>'
+        f'</table>'
+        f'</div>'
+        f'</body></html>'
+    )
+
+
+def render_to_file(
+    vals: list[float],
+    output_path: str = "scores.html",
+    labels: list[str] | None = None,
+    title: str = "scores",
+    unit: str = "ns",
+) -> str:
+    html = generate_html(vals=vals, labels=labels, title=title, unit=unit)
+    out = Path(output_path)
+    out.write_text(html, encoding="utf-8")
+    return str(out.resolve())
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Generate benchmark HTML report from numeric scores.")
+    parser.add_argument("-o", "--output", default="scores.html", help="Output HTML file path")
+    parser.add_argument("-t", "--title", default="scores", help="Header title")
+    parser.add_argument("-u", "--unit", default="ns", help="Measurement unit (default: ns)")
+    parser.add_argument("-l", "--labels", nargs="*", default=None, help="Optional algorithm labels")
+    parser.add_argument("--json", dest="json_payload", default=None, help="JSON string with values/labels/title")
+    parser.add_argument("values", nargs="*", type=float, help="Numeric benchmark values")
+    args = parser.parse_args()
+
+    if args.json_payload:
+        data = json.loads(args.json_payload)
+        vals = [float(x) for x in data.get("values", [])]
+        labels = data.get("labels", args.labels)
+        title = data.get("title", args.title)
+        unit = data.get("unit", args.unit)
+    else:
+        vals = args.values
+        labels = args.labels
+        title = args.title
+        unit = args.unit
+
+    if not vals:
+        print("Error: no values provided.", file=sys.stderr)
+        return 1
+
+    written = render_to_file(vals=vals, output_path=args.output, labels=labels, title=title, unit=unit)
+    print(f"Wrote {written}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
