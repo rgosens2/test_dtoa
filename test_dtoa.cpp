@@ -335,6 +335,7 @@ int main()
 //
 //     int dummy = 0;
     ///////////////////////////////////////////////////////
+    
 
     // Print benchmark values as html via python
     std::vector<double> scores = {elapsed1*1e9, elapsed2*1e9, elapsed3*1e9, elapsed0*1e9};
