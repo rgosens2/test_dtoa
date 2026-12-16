@@ -3,6 +3,120 @@ import json
 import argparse
 from pathlib import Path
 
+import os
+import platform
+import shutil
+import subprocess
+
+
+#######################################
+import os
+import platform
+import re
+import shutil
+import subprocess
+
+
+def _slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def get_cpu_slug() -> str:
+    raw = ""
+    if platform.system() == "Darwin":
+        try:
+            raw = subprocess.check_output(
+                ["sysctl", "-n", "machdep.cpu.brand_string"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except (OSError, subprocess.SubprocessError):
+            pass
+    elif os.path.exists("/proc/cpuinfo"):
+        try:
+            with open("/proc/cpuinfo", encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    if line.startswith(("model name", "Hardware", "Processor")):
+                        raw = line.split(":", 1)[1].strip()
+                        break
+        except OSError:
+            pass
+    elif platform.system() == "Windows":
+        try:
+            import winreg
+
+            key = winreg.OpenKey(
+                winreg.HKEY_LOCAL_MACHINE,
+                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+            )
+            raw, _ = winreg.QueryValueEx(key, "ProcessorNameString")
+            winreg.CloseKey(key)
+        except Exception:
+            pass
+
+    raw = raw or platform.processor() or platform.machine() or "unknown"
+    low = raw.lower()
+
+    # Apple Silicon (e.g., "Apple M2", "Apple M3 Pro") -> "apple-m2", "apple-m3-pro"
+    m = re.search(r"apple\s+(m\d+(?:\s+(?:pro|max|ultra))?)", low)
+    if m:
+        return _slug(f"apple-{m.group(1)}")
+
+    # Intel / AMD common short forms
+    m = re.search(r"(i[3579]-\d{4,5}[a-z]*|xeon|ryzen\s+\d+\s+\d{4}[a-z]*|epyc)", low)
+    if m:
+        return _slug(m.group(1))
+
+    return _slug(raw) or "unknown-cpu"
+
+
+def get_os_slug() -> str:
+    sys_name = platform.system().lower()
+    if sys_name == "darwin":
+        return "macos"
+    if sys_name == "windows":
+        return "windows"
+    if sys_name == "linux":
+        return "linux"
+    return _slug(sys_name) or "unknown-os"
+
+
+def get_compiler_slug() -> str:
+    compilers: tuple[str, ...] = ("clang++", "g++", "c++", "icpx", "cl")
+    for exe in compilers:
+        if not shutil.which(exe):
+            continue
+        try:
+            args = [exe] if exe == "cl" else [exe, "--version"]
+            res = subprocess.run(args, text=True, capture_output=True, timeout=5)
+            out = (res.stdout or res.stderr or "").strip()
+            if not out:
+                continue
+
+            first = out.splitlines()[0].lower()
+            m_ver = re.search(r"(\d+)\.\d+(?:\.\d+)?", first)
+            major = m_ver.group(1) if m_ver else ""
+
+            if "clang" in first:
+                return f"clang{major}"
+            if "gcc" in first or "g++" in first:
+                return f"gcc{major}"
+            if "icpx" in first or "intel" in first:
+                return f"icpx{major}"
+            if "microsoft" in first or exe == "cl":
+                return f"msvc{major}"
+        except (OSError, subprocess.SubprocessError):
+            continue
+
+    return "unknown-compiler"
+
+
+def get_env_tag() -> str:
+    return f"{get_cpu_slug()}_{get_os_slug()}_{get_compiler_slug()}"
+
+#######################################
+
+
 DEFAULT_LABELS = ["zmij", "xjb", "schubfach", "null"]
 
 SANS = "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
@@ -54,6 +168,7 @@ def generate_html(
         f'<div style="display:inline-block;border-radius:14px;padding:14px 16px;'
         f'background:#111827;border:1px solid rgba(59,130,246,0.35);'
         f'box-shadow:0 12px 32px rgba(0,0,0,0.45);">'
+        f'{get_env_tag()}'
         f'<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;">'
         f'<span style="font-family:{SANS};font-size:15px;font-weight:600;letter-spacing:0.02em;color:#60a5fa;">'
         f'{title} (n={len(vals)})</span>'
@@ -124,3 +239,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+
