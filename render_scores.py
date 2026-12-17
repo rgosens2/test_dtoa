@@ -3,11 +3,6 @@ import json
 import argparse
 from pathlib import Path
 
-import os
-import platform
-import shutil
-import subprocess
-
 
 #######################################
 import os
@@ -131,7 +126,8 @@ def generate_html(
 ) -> str:
     labels = labels or DEFAULT_LABELS
     peak = max((abs(v) for v in vals), default=0.0)
-    fastest = min(vals, default=0.0)
+    #fastest = min(vals, default=0.0)
+    fastest = min(vals[:-1], default=0.0) # do not include null
 
     rows = []
     for i, v in enumerate(vals):
