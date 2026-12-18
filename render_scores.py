@@ -68,10 +68,21 @@ def get_cpu_slug() -> str:
 def get_os_slug() -> str:
     sys_name = platform.system().lower()
     if sys_name == "darwin":
-        return "macos"
+        rel = platform.mac_ver()[0]
+        return f"macos{rel}" if rel else "macos"
     if sys_name == "windows":
-        return "windows"
+        rel = platform.release()
+        ver = platform.version()
+        detail = rel or ver
+        return f"windows{_slug(detail)}" if detail else "windows"
     if sys_name == "linux":
+        info = platform.freedesktop_os_release()
+        distro = _slug(info.get("id", ""))
+        ver = _slug(info.get("version_id", ""))
+        if distro and ver:
+            return f"linux-{distro}{ver}"
+        if distro:
+            return f"linux-{distro}"
         return "linux"
     return _slug(sys_name) or "unknown-os"
 
@@ -89,17 +100,17 @@ def get_compiler_slug() -> str:
                 continue
 
             first = out.splitlines()[0].lower()
-            m_ver = re.search(r"(\d+)\.\d+(?:\.\d+)?", first)
-            major = m_ver.group(1) if m_ver else ""
+            m_ver = re.search(r"(\d+\.\d+(?:\.\d+)?)", first)
+            version = m_ver.group(1) if m_ver else ""
 
             if "clang" in first:
-                return f"clang{major}"
+                return f"clang{version}"
             if "gcc" in first or "g++" in first:
-                return f"gcc{major}"
+                return f"gcc{version}"
             if "icpx" in first or "intel" in first:
-                return f"icpx{major}"
+                return f"icpx{version}"
             if "microsoft" in first or exe == "cl":
-                return f"msvc{major}"
+                return f"msvc{version}"
         except (OSError, subprocess.SubprocessError):
             continue
 
